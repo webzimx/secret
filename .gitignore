@@ -1,0 +1,23 @@
+# Datos en runtime — NUNCA versionar
+storage/*.json
+storage/*.tmp
+storage/_rate/
+
+# Mantener el archivo de defensa de la carpeta storage
+!storage/__htaccess
+
+# Suite de pruebas: solo para uso local, no se distribuye
+public_html/tests/
+
+# Macros de SO / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs y temporales
+*.log
+*.bak

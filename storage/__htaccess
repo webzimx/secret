@@ -1,0 +1,9 @@
+# Defensa en profundidad: aunque esta carpeta vive fuera de public_html,
+# si por accidente quedara servida, este archivo bloquea todo acceso HTTP.
+
+Require all denied
+
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

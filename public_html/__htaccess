@@ -1,0 +1,52 @@
+# --- Webzi Secret · servidor web ---
+
+RewriteEngine On
+
+# Forzar HTTPS siempre (incluso en dev). Necesario para Web Crypto API
+# y para que las cabeceras HSTS/COOP/COEP tengan efecto.
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+# URL limpia para visualizar un secreto: /s/{id} -> s.php?id={id}
+RewriteRule ^s/([A-Za-z0-9_-]+)/?$ s.php?id=$1 [L,QSA]
+
+# API: /api -> api.php
+RewriteRule ^api/?$ api.php [L,QSA]
+
+# Cabeceras de seguridad
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "no-referrer"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), interest-cohort=()"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
+
+    # Aislamiento de origen: protege contra Spectre y embedding hostil.
+    Header always set Cross-Origin-Opener-Policy "same-origin"
+    Header always set Cross-Origin-Embedder-Policy "require-corp"
+    Header always set Cross-Origin-Resource-Policy "same-origin"
+
+    # Política de Flash/Adobe legacy (paranoia extra, no daña).
+    Header always set X-Permitted-Cross-Domain-Policies "none"
+
+    # Evita que buscadores indexen secretos.
+    Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+
+# Sin listado de directorios
+Options -Indexes
+
+# Bloquear acceso a archivos ocultos (.git, .env, etc.) si hubiera.
+<FilesMatch "^\.">
+    Require all denied
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Bloquear acceso directo a archivos PHP de soporte (solo index, s, api).
+<FilesMatch "\.(md|json|lock|ini|sh)$">
+    Require all denied
+</FilesMatch>
